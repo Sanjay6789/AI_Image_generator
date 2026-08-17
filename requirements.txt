@@ -1,0 +1,7 @@
+streamlit
+huggingfase_hub
+diffusers
+transformers
+accelerate
+pillow
+python-dotenv

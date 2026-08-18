@@ -1,0 +1,10 @@
+{
+    "timestamp": "20260817_214539",
+    "prompt": "a beautiful futuristic city at sunset, modern skyscrapers, green parks, flying cars, cinematic lighting, highly detailed, realistic, 4k",
+    "negative_prompt": "blurry,low quality,distorted, deformed, bad anatomy, extra lims, extra fingers,watermark, text, duplicates objects",
+    "model": "stabilityai/stable-diffusion-3-medium-diffusers",
+    "inference_steps": 28,
+    "guidance_scale": 7.5,
+    "seed": 42,
+    "image_file": "generated_20260817_214539seed42.png"
+}

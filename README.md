@@ -1,18 +1,17 @@
 # 🎨 AI Image Generator using Stable Diffusion
-
 ## 📌 Project Overview
 
 AI Image Generator is a Generative AI application that converts natural-language text prompts into AI-generated images.
 
 The application uses a Stable Diffusion text-to-image model through the Hugging Face Inference API and provides a simple Streamlit-based user interface.
 
-Users can enter a positive prompt, provide a negative prompt, configure generation parameters, generate an image, preview it, and download the generated result.
+Users can enter a positive prompt, provide a negative prompt, configure generation parameters, generate an image, preview it, download it, and automatically store the generated image along with its metadata.
 
 ---
 
 ## 🎯 Project Objective
 
-The main objective of this project is to build a user-friendly text-to-image generation application using Generative AI.
+The main objective of this project is to build a user-friendly text-to-image generation application using Generative AI and diffusion models.
 
 The project demonstrates:
 
@@ -21,7 +20,8 @@ The project demonstrates:
 - Hugging Face API integration
 - Prompt engineering
 - Generation parameter control
-- Image processing
+- Image processing and storage
+- Metadata storage
 - Streamlit UI development
 - API security
 - Testing and documentation
@@ -38,10 +38,11 @@ The project demonstrates:
 - 🌱 Seed control
 - 🖼️ Generated image preview
 - ⬇️ Image download
-- 📊 Generation details
-- 🔐 Secure API token management using .env
+- 💾 Automatic image storage
+- 📊 Generation metadata storage
+- 🔐 Secure API token management using `.env`
 - ⚠️ Error handling
-- 📱 Streamlit-based responsive interface
+- 📱 Streamlit responsive interface
 
 ---
 
@@ -51,7 +52,7 @@ The project demonstrates:
 - Streamlit
 - Hugging Face Inference API
 - Stable Diffusion
-- Hugging Face Diffusers
+- Hugging Face Diffusers ecosystem
 - Transformers
 - Accelerate
 - Pillow
@@ -84,18 +85,31 @@ Stable Diffusion Model
 Generated Image
   │
   ├── Preview
+  ├── Download
+  ├── Image Storage
   │
-  └── Download
+  └── Metadata Storage
 📂 Project Structure
 AI_Image_Generator/
 │
 ├── app.py
 ├── requirements.txt
 ├── README.md
-├── .env
 ├── .gitignore
+├── .env
+├── generated_images/
+│   └── generated_image.png
+├── metadata/
+│   └── metadata.json
 └── venv/
-Note: .env and venv/ should not be uploaded to GitHub.
+Important
+The following should not be uploaded to GitHub:
+
+.env
+
+venv/
+
+The .env file contains the private Hugging Face API token.
 
 ⚙️ Installation
 1. Clone the repository
@@ -133,13 +147,19 @@ Enter unwanted characteristics in the negative prompt.
 
 Select generation settings.
 
+Set inference steps, guidance scale and seed.
+
 Click Generate Image.
 
 Wait for the image to be generated.
 
 Preview the generated image.
 
-Download the image using the download button.
+Download the generated image.
+
+The generated image is automatically stored in the generated_images folder.
+
+Generation parameters and prompt information are automatically stored as metadata in the metadata folder.
 
 ⚙️ Generation Parameters
 Inference Steps
@@ -151,10 +171,54 @@ Guidance Scale
 Controls how strongly the generated image follows the text prompt.
 
 Seed
-A seed helps control the randomness of generation and can be useful for reproducibility.
+A seed controls the randomness of generation and can be useful for reproducibility.
 
+💾 Image and Metadata Storage
+Every successful generation is automatically stored locally.
+
+Generated Image
+The image is saved inside:
+
+generated_images/
+Example:
+
+generated_20260818_140000_seed_42.png
+Metadata
+Generation information is saved inside:
+
+metadata/
+The metadata contains:
+
+Timestamp
+
+Positive prompt
+
+Negative prompt
+
+Model name
+
+Inference steps
+
+Guidance scale
+
+Seed
+
+Generated image filename
+
+Example:
+
+{
+    "timestamp": "20260818_140000",
+    "prompt": "A futuristic city at sunset",
+    "negative_prompt": "blurry, low quality",
+    "model": "stabilityai/stable-diffusion-3-medium-diffusers",
+    "inference_steps": 28,
+    "guidance_scale": 7.5,
+    "seed": 42,
+    "image_file": "generated_20260818_140000_seed_42.png"
+}
 🧪 Testing
-The application is tested using different categories of prompts.
+The application was tested using different categories of prompts.
 
 Test Case 1 — Futuristic City
 Positive Prompt:
@@ -165,7 +229,7 @@ Negative Prompt:
 blurry, low quality, distorted, deformed, bad anatomy, extra limbs, extra fingers, watermark, text, duplicate objects
 Result:
 
-Image generated successfully and downloaded successfully.
+Image generated successfully and stored with metadata.
 
 Test Case 2 — Nature
 Positive Prompt:
@@ -174,9 +238,9 @@ A peaceful mountain landscape with a beautiful lake, snow-covered mountains, sun
 Negative Prompt:
 
 blurry, low quality, distorted, watermark, text, oversaturated
-Expected Result:
+Result:
 
-A realistic mountain landscape should be generated according to the prompt.
+A realistic mountain landscape was generated according to the prompt.
 
 Test Case 3 — Fantasy
 Positive Prompt:
@@ -185,9 +249,9 @@ A magical fantasy castle floating above the clouds, dramatic sunset, glowing lig
 Negative Prompt:
 
 blurry, low quality, distorted, watermark, text, duplicate objects
-Expected Result:
+Result:
 
-A fantasy castle scene should be generated according to the prompt.
+A fantasy castle scene was generated according to the prompt.
 
 🔐 Security
 The Hugging Face API token is stored in the .env file.
@@ -195,6 +259,19 @@ The Hugging Face API token is stored in the .env file.
 The .env file is excluded from Git tracking using .gitignore.
 
 API credentials should never be hard-coded into the application source code or uploaded to a public repository.
+
+📱 Responsive Interface
+The application uses Streamlit's responsive layout to provide a usable interface across different screen sizes.
+
+The UI includes:
+
+Responsive prompt input
+
+Responsive generation controls
+
+Responsive generated image display
+
+Responsive download button
 
 🚀 Future Enhancements
 Future versions can include:
@@ -215,6 +292,26 @@ Advanced image editing
 
 Database storage for generation metadata
 
+📚 Dataset / Prompt Resources
+The project guidelines reference public Stable Diffusion prompt datasets.
+
+Kaggle
+Stable Diffusion Prompts Dataset
+
+https://www.kaggle.com/datasets/harshitshankhdhar/stable-diffusion-prompts
+Hugging Face
+Diffusers Prompts Dataset
+
+https://huggingface.co/datasets/diffusers/prompts
+The application accepts user-provided prompts directly and does not require downloading the complete dataset for basic operation.
+
+🔗 Reference Resources
+Stable Diffusion
+https://github.com/CompVis/stable-diffusion
+Hugging Face Diffusers
+https://github.com/huggingface/diffusers
+Stable Diffusion Web UI
+https://github.com/AUTOMATIC1111/stable-diffusion-webui
 👨‍💻 Project Type
 Generative AI / Text-to-Image Application
 

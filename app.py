@@ -1,20 +1,35 @@
 import os
 import io
 import random
+import json
+from datetime import datetime
 
 import streamlit as st
 from dotenv import load_dotenv
 from huggingface_hub import InferenceClient
-from PIL import Image
 
 
-# -----------------------------
-# Configuration
-# -----------------------------
+# =========================================================
+# CONFIGURATION
+# =========================================================
+
 load_dotenv()
 
 HF_TOKEN = os.getenv("HF_TOKEN")
+
 MODEL_ID = "stabilityai/stable-diffusion-3-medium-diffusers"
+
+OUTPUT_DIR = "generated_images"
+METADATA_DIR = "metadata"
+
+# Create folders automatically
+os.makedirs(OUTPUT_DIR, exist_ok=True)
+os.makedirs(METADATA_DIR, exist_ok=True)
+
+
+# =========================================================
+# STREAMLIT PAGE CONFIGURATION
+# =========================================================
 
 st.set_page_config(
     page_title="AI Image Generator",
@@ -23,9 +38,10 @@ st.set_page_config(
 )
 
 
-# -----------------------------
-# Hugging Face Client
-# -----------------------------
+# =========================================================
+# HUGGING FACE CLIENT
+# =========================================================
+
 if HF_TOKEN:
     client = InferenceClient(
         provider="hf-inference",
@@ -35,22 +51,28 @@ else:
     client = None
 
 
-# -----------------------------
-# Header
-# -----------------------------
+# =========================================================
+# HEADER
+# =========================================================
+
 st.title("🎨 AI Image Generator")
+
 st.markdown(
-    "Generate high-quality AI images from text prompts using "
-    "Stable Diffusion."
+    """
+    Generate high-quality AI images from text prompts
+    using Stable Diffusion and Hugging Face.
+    """
 )
 
 st.divider()
 
 
-# -----------------------------
-# Sidebar Settings
-# -----------------------------
+# =========================================================
+# SIDEBAR SETTINGS
+# =========================================================
+
 with st.sidebar:
+
     st.header("⚙️ Generation Settings")
 
     steps = st.slider(
@@ -82,9 +104,10 @@ with st.sidebar:
     )
 
 
-# -----------------------------
-# Prompt Section
-# -----------------------------
+# =========================================================
+# PROMPT INPUT
+# =========================================================
+
 st.subheader("📝 Enter Your Prompt")
 
 prompt = st.text_area(
@@ -106,9 +129,10 @@ negative_prompt = st.text_area(
 )
 
 
-# -----------------------------
-# Generate Image
-# -----------------------------
+# =========================================================
+# GENERATE BUTTON
+# =========================================================
+
 generate = st.button(
     "✨ Generate Image",
     type="primary",
@@ -116,23 +140,37 @@ generate = st.button(
 )
 
 
+# =========================================================
+# IMAGE GENERATION
+# =========================================================
+
 if generate:
 
     if not HF_TOKEN:
+
         st.error(
             "Hugging Face token not found. "
             "Please check your .env file."
         )
 
     elif not prompt.strip():
-        st.warning("Please enter a positive prompt.")
+
+        st.warning(
+            "Please enter a positive prompt."
+        )
 
     else:
 
-        with st.spinner("Generating your image... ⏳"):
+        with st.spinner(
+            "Generating your image... Please wait ⏳"
+        ):
 
             try:
-                # Use seed for reproducible generation
+
+                # -------------------------------------------------
+                # Generate image
+                # -------------------------------------------------
+
                 random.seed(seed)
 
                 image = client.text_to_image(
@@ -144,8 +182,88 @@ if generate:
                     seed=seed
                 )
 
+
+                # -------------------------------------------------
+                # Create timestamp
+                # -------------------------------------------------
+
+                timestamp = datetime.now().strftime(
+                    "%Y%m%d_%H%M%S"
+                )
+
+
+                # -------------------------------------------------
+                # Image filename
+                # -------------------------------------------------
+
+                image_filename = (
+                    f"generated_{timestamp}seed{seed}.png"
+                )
+
+                image_path = os.path.join(
+                    OUTPUT_DIR,
+                    image_filename
+                )
+
+
+                # -------------------------------------------------
+                # Save generated image
+                # -------------------------------------------------
+
+                image.save(image_path)
+
+
+                # -------------------------------------------------
+                # Create metadata
+                # -------------------------------------------------
+
+                metadata = {
+                    "timestamp": timestamp,
+                    "prompt": prompt,
+                    "negative_prompt": negative_prompt,
+                    "model": MODEL_ID,
+                    "inference_steps": steps,
+                    "guidance_scale": guidance_scale,
+                    "seed": seed,
+                    "image_file": image_filename
+                }
+
+
+                # -------------------------------------------------
+                # Save metadata
+                # -------------------------------------------------
+
+                metadata_filename = (
+                    f"metadata_{timestamp}seed{seed}.json"
+                )
+
+                metadata_path = os.path.join(
+                    METADATA_DIR,
+                    metadata_filename
+                )
+
+
+                with open(
+                    metadata_path,
+                    "w",
+                    encoding="utf-8"
+                ) as file:
+
+                    json.dump(
+                        metadata,
+                        file,
+                        indent=4,
+                        ensure_ascii=False
+                    )
+
+
+                # -------------------------------------------------
                 # Display generated image
-                st.subheader("🖼️ Generated Image")
+                # -------------------------------------------------
+
+                st.subheader(
+                    "🖼️ Generated Image"
+                )
 
                 st.image(
                     image,
@@ -153,40 +271,86 @@ if generate:
                     use_container_width=True
                 )
 
-                # Convert image to PNG bytes
+
+                # -------------------------------------------------
+                # Download image
+                # -------------------------------------------------
+
                 image_buffer = io.BytesIO()
-                image.save(image_buffer, format="PNG")
+
+                image.save(
+                    image_buffer,
+                    format="PNG"
+                )
 
                 image_bytes = image_buffer.getvalue()
 
-                # Download button
+
                 st.download_button(
                     label="⬇️ Download Image",
                     data=image_bytes,
-                    file_name="ai_generated_image.png",
+                    file_name=image_filename,
                     mime="image/png",
                     use_container_width=True
                 )
 
-                # Metadata
-                st.subheader("📊 Generation Details")
+
+                # -------------------------------------------------
+                # Generation details
+                # -------------------------------------------------
+
+                st.subheader(
+                    "📊 Generation Details"
+                )
 
                 col1, col2, col3 = st.columns(3)
 
+
                 with col1:
-                    st.metric("Steps", steps)
+                    st.metric(
+                        "Inference Steps",
+                        steps
+                    )
+
 
                 with col2:
-                    st.metric("Guidance Scale", guidance_scale)
+                    st.metric(
+                        "Guidance Scale",
+                        guidance_scale
+                    )
+
 
                 with col3:
-                    st.metric("Seed", seed)
+                    st.metric(
+                        "Seed",
+                        seed
+                    )
 
-                st.success(
-                    "Image generated successfully! 🎉"
+
+                # -------------------------------------------------
+                # Storage information
+                # -------------------------------------------------
+
+                st.info(
+                    f"Image saved to: {image_path}"
                 )
 
+                st.info(
+                    f"Metadata saved to: {metadata_path}"
+                )
+
+
+                st.success(
+                    "Image generated and stored successfully! 🎉"
+                )
+
+
+            # -----------------------------------------------------
+            # ERROR HANDLING
+            # -----------------------------------------------------
+
             except Exception as e:
+
                 st.error(
                     "Image generation failed. "
                     "Please check your settings and try again."

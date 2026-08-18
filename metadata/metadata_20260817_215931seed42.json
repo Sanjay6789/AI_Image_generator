@@ -1,0 +1,10 @@
+{
+    "timestamp": "20260817_215931",
+    "prompt": "give the image of train platform",
+    "negative_prompt": "ighting bad",
+    "model": "stabilityai/stable-diffusion-3-medium-diffusers",
+    "inference_steps": 28,
+    "guidance_scale": 7.5,
+    "seed": 42,
+    "image_file": "generated_20260817_215931seed42.png"
+}
